@@ -1,7 +1,6 @@
 # Site Blocker Extension
 
-Extension Chrome giúp chặn các trang web gây mất tập trung. Giao diện đẹp, dễ sử dụng, có thể đặt lịch chặn theo giờ.
-
+Extension Chrome giúp chặn các trang web gây mất tập trung. 
 ## Tính năng chính
 
 **Chặn website:**
