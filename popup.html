@@ -1,0 +1,355 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Site Blocker</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        width: 380px;
+        min-height: 500px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #333;
+        overflow-x: hidden;
+      }
+
+      .container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        margin: 8px;
+        padding: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #e1e5e9;
+      }
+
+      .header h3 {
+        font-size: 24px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 8px;
+      }
+
+      .input-group {
+        margin-bottom: 16px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      input[type="text"], input[type="number"] {
+        flex: 1;
+        padding: 12px 16px;
+        border: 2px solid #e1e5e9;
+        border-radius: 12px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        background: #fff;
+      }
+
+      input[type="text"]:focus, input[type="number"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+      }
+
+      #addBtn {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+      }
+
+      #addBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+      }
+
+      #addWhitelistBtn {
+        background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        color: white;
+      }
+
+      #addWhitelistBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(78, 205, 196, 0.4);
+      }
+
+      #saveScheduleBtn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      #saveScheduleBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .toggle-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 20px 0;
+        padding: 16px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 12px;
+        border: 2px solid rgba(102, 126, 234, 0.2);
+      }
+
+      .toggle-container label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        color: #667eea;
+        cursor: pointer;
+      }
+
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: #667eea;
+        cursor: pointer;
+      }
+
+      .schedule-section {
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 12px;
+        padding: 16px;
+        margin: 16px 0;
+        border: 2px solid rgba(102, 126, 234, 0.1);
+      }
+
+      .schedule-section legend {
+        font-weight: 600;
+        color: #667eea;
+        padding: 0 8px;
+        font-size: 14px;
+      }
+
+      .time-inputs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0;
+        flex-wrap: wrap;
+      }
+
+      .time-inputs label {
+        font-size: 13px;
+        color: #666;
+        font-weight: 500;
+      }
+
+      .time-inputs input[type="number"] {
+        width: 50px;
+        text-align: center;
+        padding: 8px;
+      }
+
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin: 20px 0 12px 0;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #e1e5e9;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .section-title::before {
+        content: "🔒";
+        font-size: 14px;
+      }
+
+      .section-title.whitelist::before {
+        content: "✅";
+      }
+
+      ul {
+        list-style: none;
+        max-height: 120px;
+        overflow-y: auto;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.6);
+        padding: 8px;
+      }
+
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        margin: 4px 0;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e1e5e9;
+        transition: all 0.2s ease;
+      }
+
+      li:hover {
+        transform: translateX(4px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      li span {
+        font-size: 13px;
+        color: #333;
+        font-weight: 500;
+        flex: 1;
+        word-break: break-all;
+      }
+
+      li button {
+        padding: 6px 12px;
+        font-size: 11px;
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+        border-radius: 6px;
+        margin-left: 8px;
+      }
+
+      li button:hover {
+        transform: none;
+        box-shadow: 0 2px 6px rgba(255, 107, 107, 0.3);
+      }
+
+      .info-text {
+        font-size: 12px;
+        color: #666;
+        text-align: center;
+        margin-top: 16px;
+        padding: 12px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+      }
+
+      .copyright {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e1e5e9;
+        font-size: 11px;
+        color: #888;
+      }
+
+      .copyright a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .copyright a:hover {
+        text-decoration: underline;
+      }
+
+      /* Scrollbar styling */
+      ul::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      ul::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 3px;
+      }
+
+      ul::-webkit-scrollbar-thumb {
+        background: rgba(102, 126, 234, 0.5);
+        border-radius: 3px;
+      }
+
+      ul::-webkit-scrollbar-thumb:hover {
+        background: rgba(102, 126, 234, 0.7);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h3>Site Blocker</h3>
+        <p style="color: #666; font-size: 13px;">Block distracting websites effectively</p>
+      </div>
+
+      <div class="input-group">
+        <input id="siteInput" placeholder="Enter domain to block (e.g., facebook.com)" />
+        <button id="addBtn">Block</button>
+      </div>
+
+      <div class="input-group">
+        <input id="whitelistInput" placeholder="Enter domain to whitelist" />
+        <button id="addWhitelistBtn">Whitelist</button>
+      </div>
+
+      <div class="toggle-container">
+        <label>
+          <input type="checkbox" id="enableToggle" />
+          <span>Enable Site Blocker</span>
+        </label>
+      </div>
+
+      <fieldset class="schedule-section">
+        <legend>⏰ Schedule (Optional)</legend>
+        <div class="time-inputs">
+          <label>Start:</label>
+          <input id="startHour" type="number" min="0" max="23" placeholder="HH" />
+          <span>:</span>
+          <input id="startMinute" type="number" min="0" max="59" placeholder="MM" />
+        </div>
+        <div class="time-inputs">
+          <label>End:</label>
+          <input id="endHour" type="number" min="0" max="23" placeholder="HH" />
+          <span>:</span>
+          <input id="endMinute" type="number" min="0" max="59" placeholder="MM" />
+        </div>
+        <button id="saveScheduleBtn">Save Schedule</button>
+      </fieldset>
+
+      <h4 class="section-title">Blocked Sites</h4>
+      <ul id="sitesList"></ul>
+
+      <h4 class="section-title whitelist">Whitelist Sites</h4>
+      <ul id="whitelistList"></ul>
+
+      <div class="info-text">
+        💡 <strong>Tip:</strong> Enter domains like "example.com". Subdomains will also be affected.
+      </div>
+
+      <div class="copyright">
+        © 2024 Site Blocker Extension<br>
+        Created by <a href="mailto:nc.thanhngo@gmail.com">nc.thanhngo@gmail.com</a>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
