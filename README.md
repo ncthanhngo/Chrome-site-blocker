@@ -121,7 +121,7 @@ Nếu gặp vấn đề gì, liên hệ: nc.thanhngo@gmail.com
 
 ## Thông tin tác giả
 
-**Nguyễn Công Thành**
+**Thanh Ngô**
 - Email: nc.thanhngo@gmail.com
 
 ## Kế hoạch phát triển
